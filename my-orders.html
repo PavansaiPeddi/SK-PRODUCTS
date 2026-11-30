@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Orders | Srikala Organics</title>
+
   <style>
     * {
       box-sizing: border-box;
@@ -20,8 +21,12 @@
     header {
       background: #234b35;
       color: white;
-      padding: 20px;
+      padding: 22px;
       text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 12px;
     }
 
     header a {
@@ -42,8 +47,11 @@
       box-shadow: 0 2px 12px #00000010;
     }
 
-    h2 {
-      margin-top: 0;
+    .order-card {
+      border: 1px solid #ddd;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
     }
 
     #message {
@@ -54,32 +62,43 @@
 </head>
 
 <body>
+
   <header>
-    <h1> SRIKALA ORGANICS </h1>
+    <h1>SRIKALA ORGANICS</h1>
     <a href="index.html">← Back to Home</a>
   </header>
 
   <main>
     <div class="orders-box">
       <h2>My Orders</h2>
-      <p id="message">Loading your orders...</p>
+
+      <p id="message">Checking your account...</p>
+
+      <div id="orders"></div>
     </div>
   </main>
 
   <script>
-    const user = JSON.parse(
-      localStorage.getItem("srikala_user") || "null"
-    );
-
     const message = document.getElementById("message");
+    const orders = document.getElementById("orders");
 
-    if (!user) {
+    try {
+      const user = JSON.parse(
+        localStorage.getItem("srikala_user") || "null"
+      );
+
+      if (!user) {
+        message.textContent =
+          "Please log in to view your orders.";
+      } else {
+        message.textContent =
+          "Your account is detected. Your order history will be connected next.";
+      }
+    } catch (error) {
       message.textContent =
-        "Please log in to view your orders.";
-    } else {
-      message.textContent =
-        "Your account is detected. Order history connection is the next step.";
+        "Unable to read account information. Please log in again.";
     }
   </script>
+
 </body>
 </html>
