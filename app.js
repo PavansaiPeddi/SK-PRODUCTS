@@ -4,9 +4,8 @@
 const IMAGE_BY_KEYWORD = [
   ["honey", "images/honey.svg"],
   ["turmeric", "images/turmeric.svg"],
-  ["haldi", "images/turmeric.svg"],
   ["peanut", "images/peanut.svg"],
-  ["rice", "images/brownrice.svg"]
+  ["brownrice", "images/brownrice.svg"]
 ];
 const PLACEHOLDER_IMAGE = "images/placeholder.svg";
 
