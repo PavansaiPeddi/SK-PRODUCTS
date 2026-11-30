@@ -4,7 +4,6 @@
 const IMAGE_BY_KEYWORD = [
   ["honey", "images/honey.jpg"],
   ["turmeric", "images/turmeric.jpg"],
-  ["haldi", "images/turmeric.jpg"],
   ["peanut", "images/peanut.jpg"],
   ["rice", "images/brownrice.svg"jp]
 ];
