@@ -1,1 +1,85 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders | Srikala Organics</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f7f8f3;
+      color: #263b2b;
+    }
+
+    header {
+      background: #234b35;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+    }
+
+    main {
+      max-width: 850px;
+      margin: 35px auto;
+      padding: 20px;
+    }
+
+    .orders-box {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px #00000010;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    #message {
+      color: #666;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1> SRIKALA ORGANICS </h1>
+    <a href="index.html">← Back to Home</a>
+  </header>
+
+  <main>
+    <div class="orders-box">
+      <h2>My Orders</h2>
+      <p id="message">Loading your orders...</p>
+    </div>
+  </main>
+
+  <script>
+    const user = JSON.parse(
+      localStorage.getItem("srikala_user") || "null"
+    );
+
+    const message = document.getElementById("message");
+
+    if (!user) {
+      message.textContent =
+        "Please log in to view your orders.";
+    } else {
+      message.textContent =
+        "Your account is detected. Order history connection is the next step.";
+    }
+  </script>
+</body>
+</html>
