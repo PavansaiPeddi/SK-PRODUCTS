@@ -1,21 +1,22 @@
 "use strict";
 /* Srikala Organics — shared storefront code (catalogue, cart, header behaviour) */
 
-const IMAGE_BY_KEYWORD = [
-  ["honey", "images/honey.svg"],
-  ["turmeric", "images/turmeric.svg"],
-  ["peanut", "images/peanut.svg"],
-  ["brownrice", "images/brownrice.svg"]
-];
-const PLACEHOLDER_IMAGE = "images/placeholder.svg";
 
+const IMAGE_BY_KEYWORD = [
+  ["honey", "images/honey.jpg"],
+  ["turmeric", "images/turmeric.jpg"],
+  ["peanut", "images/peanut.jpg"],
+  ["brownrice", "images/brownrice.jpg"]
+];
+
+const PLACEHOLDER_IMAGE = "images/honey.jpg";
 /* Sample catalogue, shown only when the live store cannot be reached.
    Items flagged `demo` can be browsed but not ordered. */
 const fallbackProducts = [
-  { id: "demo-honey", demo: true, name: "Pure Honey", price: 299, weight: "500g", stock: 50, description: "Naturally sourced honey with no added sugar.", image_url: "images/honey.svg" },
-  { id: "demo-turmeric", demo: true, name: "Turmeric", price: 149, weight: "250g", stock: 75, description: "Quality turmeric powder for everyday cooking.", image_url: "images/turmeric.svg" },
-  { id: "demo-peanut", demo: true, name: "Peanut Butter", price: 249, weight: "500g", stock: 40, description: "Roasted peanut butter made for everyday use.", image_url: "images/peanut.svg" },
-  { id: "demo-rice", demo: true, name: "Brown Rice", price: 199, weight: "1 kg", stock: 40, description: "Minimally processed brown rice.", image_url: "images/brownrice.svg" }
+  { id: "demo-honey", demo: true, name: "Pure Honey", price: 299, weight: "500g", stock: 50, description: "Naturally sourced honey with no added sugar.", image_url: "images/honey.jpg" },
+  { id: "demo-turmeric", demo: true, name: "Turmeric", price: 149, weight: "250g", stock: 75, description: "Quality turmeric powder for everyday cooking.", image_url: "images/turmeric.jpg" },
+  { id: "demo-peanut", demo: true, name: "Peanut Butter", price: 249, weight: "500g", stock: 40, description: "Roasted peanut butter made for everyday use.", image_url: "images/peanut.jpg" },
+  { id: "demo-rice", demo: true, name: "Brown Rice", price: 199, weight: "1 kg", stock: 40, description: "Minimally processed brown rice.", image_url: "images/brownrice.jpg" }
 ];
 
 /* ---------- helpers ---------- */
