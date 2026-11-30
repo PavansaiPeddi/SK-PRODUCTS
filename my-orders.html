@@ -7,9 +7,7 @@
   <title>My Orders | Srikala Organics</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -25,10 +23,6 @@
       text-align: center;
     }
 
-    header h1 {
-      margin: 0 0 12px;
-    }
-
     header a {
       color: white;
       text-decoration: none;
@@ -37,7 +31,7 @@
     main {
       max-width: 850px;
       margin: 35px auto;
-      padding: 20px;
+      padding: 15px;
     }
 
     .orders-box {
@@ -49,9 +43,27 @@
 
     .order-card {
       border: 1px solid #ddd;
-      padding: 15px;
-      border-radius: 8px;
-      margin-top: 15px;
+      border-radius: 10px;
+      padding: 18px;
+      margin: 18px 0;
+    }
+
+    .order-card h3 { margin-top: 0; }
+
+    .item {
+      background: #f7f8f3;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+    }
+
+    .status {
+      display: inline-block;
+      background: #e5f2e8;
+      color: #234b35;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
     }
 
     #message {
@@ -63,42 +75,181 @@
 
 <body>
 
-  <header>
-    <h1>SRIKALA ORGANICS</h1>
-    <a href="index.html">← Back to Home</a>
-  </header>
+<header>
+  <h1>SRIKALA ORGANICS</h1>
+  <a href="index.html">← Back to Home</a>
+</header>
 
-  <main>
-    <div class="orders-box">
-      <h2>My Orders</h2>
+<main>
+  <div class="orders-box">
+    <h2>My Orders</h2>
+    <p id="message">Loading your orders...</p>
+    <div id="orders"></div>
+  </div>
+</main>
 
-      <p id="message">Checking your account...</p>
+<!-- Load your existing Supabase configuration -->
+<script src="config.js"></script>
 
-      <div id="orders"></div>
-    </div>
-  </main>
+<script>
+"use strict";
 
-  <script>
-    const message = document.getElementById("message");
-    const orders = document.getElementById("orders");
+const TOKEN_KEY = "srikala_access_token";
+const USER_KEY = "srikala_user";
 
-    try {
-      const user = JSON.parse(
-        localStorage.getItem("srikala_user") || "null"
+const message = document.getElementById("message");
+const ordersContainer = document.getElementById("orders");
+
+function showMessage(text) {
+  message.textContent = text;
+}
+
+function addText(parent, tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  parent.appendChild(element);
+  return element;
+}
+
+async function apiRequest(url, token) {
+  const response = await fetch(url, {
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${token}`
+    }
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || data.details || "Database request failed");
+  }
+
+  return data;
+}
+
+async function loadOrders() {
+  const token = localStorage.getItem(TOKEN_KEY);
+
+  if (!token) {
+    window.location.href = "auth.html";
+    return;
+  }
+
+  try {
+    if (typeof SUPABASE_URL === "undefined" ||
+        typeof SUPABASE_KEY === "undefined") {
+      throw new Error("Supabase configuration could not be loaded. Check config.js.");
+    }
+
+    // Verify the logged-in customer
+    const user = await apiRequest(
+      `${SUPABASE_URL}/auth/v1/user`,
+      token
+    );
+
+    if (!user.email) {
+      throw new Error("Customer email not found.");
+    }
+
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+
+    // Get only this customer's orders
+    const params = new URLSearchParams({
+      select: "id,customer_name,total,status,created_at,email",
+      email: `eq.${user.email}`,
+      order: "created_at.desc"
+    });
+
+    const orders = await apiRequest(
+      `${SUPABASE_URL}/rest/v1/orders?${params}`,
+      token
+    );
+
+    ordersContainer.replaceChildren();
+
+    if (!orders.length) {
+      showMessage("You haven't placed any orders yet.");
+      return;
+    }
+
+    showMessage("Your order history:");
+
+    // Get products belonging to each order
+    for (const order of orders) {
+      const card = document.createElement("div");
+      card.className = "order-card";
+
+      addText(card, "h3", "Order #" + order.id);
+
+      addText(
+        card,
+        "p",
+        "Date: " + new Date(order.created_at).toLocaleString("en-IN")
       );
 
-      if (!user) {
-        message.textContent =
-          "Please log in to view your orders.";
-      } else {
-        message.textContent =
-          "Your account is detected. Your order history will be connected next.";
+      const status = addText(
+        card,
+        "span",
+        "Status: " + (order.status || "Pending")
+      );
+      status.className = "status";
+
+      addText(
+        card,
+        "p",
+        "Customer: " + (order.customer_name || "Customer")
+      );
+
+      addText(card, "h4", "Products:");
+
+      const itemParams = new URLSearchParams({
+        select: "product_name,quantity,unit_price",
+        order_id: `eq.${order.id}`
+      });
+
+      const items = await apiRequest(
+        `${SUPABASE_URL}/rest/v1/order_items?${itemParams}`,
+        token
+      );
+
+      for (const item of items) {
+        const itemBox = document.createElement("div");
+        itemBox.className = "item";
+
+        addText(itemBox, "strong", item.product_name);
+        addText(itemBox, "p", "Quantity: " + item.quantity);
+        addText(
+          itemBox,
+          "p",
+          "Unit price: ₹" + item.unit_price
+        );
+
+        card.appendChild(itemBox);
       }
-    } catch (error) {
-      message.textContent =
-        "Unable to read account information. Please log in again.";
+
+      addText(card, "h3", "Total: ₹" + order.total);
+
+      ordersContainer.appendChild(card);
     }
-  </script>
+
+  } catch (error) {
+    console.error("My Orders error:", error);
+
+    if (error.message.includes("401") ||
+        error.message.toLowerCase().includes("jwt")) {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      window.location.href = "auth.html";
+      return;
+    }
+
+    showMessage("Unable to load orders: " + error.message);
+  }
+}
+
+loadOrders();
+</script>
 
 </body>
 </html>
