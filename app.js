@@ -3,13 +3,15 @@
 
 
 const IMAGE_BY_KEYWORD = [
-  ["honey", "images/honey.svg"],
-  ["turmeric", "images/turmeric.svg"],
-  ["peanut", "images/peanut.svg"],
-  ["brown rice", "images/brown rice.svg"]
+  ["honey", "images/honey.jpg"],
+  ["turmeric", "images/turmeric.jpg"],
+  ["peanut", "images/peanut.jpg"],
+  ["brown rice", "images/brownrice.jpg"],
+  ["brownrice", "images/brownrice.jpg"]
 ];
 
 const PLACEHOLDER_IMAGE = "images/honey.jpg";
+
 /* Sample catalogue, shown only when the live store cannot be reached.
    Items flagged `demo` can be browsed but not ordered. */
 const fallbackProducts = [
