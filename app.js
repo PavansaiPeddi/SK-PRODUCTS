@@ -6,8 +6,7 @@ const IMAGE_BY_KEYWORD = [
   ["honey", "images/honey.jpg"],
   ["turmeric", "images/turmeric.jpg"],
   ["peanut", "images/peanut.jpg"],
-  ["brown rice", "images/brownrice.jpg"],
-  ["brownrice", "images/brownrice.jpg"]
+  ["brown rice", "images/Brownrice.jpg"],
 ];
 
 const PLACEHOLDER_IMAGE = "images/honey.jpg";
