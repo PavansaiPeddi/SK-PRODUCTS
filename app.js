@@ -163,3 +163,181 @@ function setupHeader() {
 }
 
 document.addEventListener("DOMContentLoaded", () => { setupHeader(); updateCartCount(); loadProducts(); });
+
+
+/* ---------- Srikala Cart Popup ---------- */
+
+function setupCartPopup() {
+  const cartLink = document.querySelector(".cart-pill");
+  if (!cartLink) return;
+
+  const overlay = document.createElement("div");
+  overlay.id = "cart-popup";
+  overlay.className = "cart-overlay";
+  overlay.setAttribute("aria-hidden", "true");
+
+  overlay.innerHTML = `
+    <section class="cart-modal" role="dialog"
+      aria-modal="true" aria-labelledby="cart-title">
+      <div class="cart-modal-head">
+        <h2 id="cart-title">Your Shopping Cart</h2>
+        <button type="button" class="cart-close"
+          aria-label="Close cart">×</button>
+      </div>
+      <div class="cart-popup-items"></div>
+      <div class="cart-popup-footer">
+        <div class="cart-total">
+          <span>Total</span>
+          <strong class="cart-popup-total">₹0</strong>
+        </div>
+        <a href="cart.html" class="btn primary cart-checkout">
+          View Cart & Checkout →
+        </a>
+      </div>
+    </section>
+  `;
+
+  document.body.appendChild(overlay);
+
+  const itemsBox = overlay.querySelector(".cart-popup-items");
+  const totalBox = overlay.querySelector(".cart-popup-total");
+
+  function renderPopup() {
+    const items = cart();
+    itemsBox.replaceChildren();
+
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "cart-empty";
+      empty.textContent = "Your cart is empty. Start shopping!";
+      itemsBox.appendChild(empty);
+    }
+
+    let total = 0;
+
+    items.forEach(item => {
+      total += item.price * item.quantity;
+
+      const row = document.createElement("div");
+      row.className = "cart-popup-item";
+
+      const img = document.createElement("img");
+      img.src = productImage(item);
+      img.alt = item.name;
+
+      const details = document.createElement("div");
+      details.className = "cart-popup-details";
+
+      const name = document.createElement("strong");
+      name.textContent = item.name;
+
+      const price = document.createElement("p");
+      price.textContent = money(item.price);
+
+      const controls = document.createElement("div");
+      controls.className = "cart-quantity";
+
+      const minus = document.createElement("button");
+      minus.type = "button";
+      minus.textContent = "−";
+      minus.dataset.action = "minus";
+      minus.dataset.id = item.id;
+
+      const quantity = document.createElement("span");
+      quantity.textContent = item.quantity;
+
+      const plus = document.createElement("button");
+      plus.type = "button";
+      plus.textContent = "+";
+      plus.dataset.action = "plus";
+      plus.dataset.id = item.id;
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Remove";
+      remove.className = "cart-remove";
+      remove.dataset.action = "remove";
+      remove.dataset.id = item.id;
+
+      controls.append(minus, quantity, plus, remove);
+      details.append(name, price, controls);
+      row.append(img, details);
+      itemsBox.appendChild(row);
+    });
+
+    totalBox.textContent = money(total);
+  }
+
+  function openPopup() {
+    renderPopup();
+    overlay.classList.add("active");
+    overlay.setAttribute("aria-hidden", "false");
+    document.body.classList.add("cart-popup-open");
+    overlay.querySelector(".cart-close").focus();
+  }
+
+  function closePopup() {
+    overlay.classList.remove("active");
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("cart-popup-open");
+    cartLink.focus();
+  }
+
+  cartLink.addEventListener("click", event => {
+    event.preventDefault();
+    openPopup();
+  });
+
+  overlay.querySelector(".cart-close").addEventListener(
+    "click", closePopup
+  );
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closePopup();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && overlay.classList.contains("active")) {
+      closePopup();
+    }
+  });
+
+  itemsBox.addEventListener("click", event => {
+    const button = event.target.closest("[data-action]");
+    if (!button) return;
+
+    const id = button.dataset.id;
+    const action = button.dataset.action;
+    const items = cart();
+    const item = items.find(p => String(p.id) === String(id));
+
+    if (!item) return;
+
+    if (action === "plus") {
+      if (item.quantity >= item.stock) {
+        toast("Maximum available stock reached.", "error");
+        return;
+      }
+      item.quantity++;
+    }
+
+    if (action === "minus") {
+      item.quantity--;
+      if (item.quantity <= 0) {
+        const index = items.indexOf(item);
+        items.splice(index, 1);
+      }
+    }
+
+    if (action === "remove") {
+      const index = items.indexOf(item);
+      items.splice(index, 1);
+    }
+
+    saveCart(items);
+    renderPopup();
+  });
+}
+
+document.addEventListener("DOMContentLoaded", setupCartPopup);
+
