@@ -66,9 +66,38 @@
       font-size: 13px;
     }
 
+    .cancel-btn {
+      background: #b83232;
+      color: white;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 7px;
+      cursor: pointer;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .cancel-btn:hover {
+      background: #922525;
+    }
+
+    .cancel-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .cancelled {
+      background: #fbe5e5;
+      color: #a32626;
+    }
+
     #message {
       color: #666;
       line-height: 1.6;
+    }
+
+    .error {
+      color: #b83232;
     }
   </style>
 </head>
@@ -88,7 +117,6 @@
   </div>
 </main>
 
-<!-- Load your existing Supabase configuration -->
 <script src="config.js"></script>
 
 <script>
@@ -100,8 +128,9 @@ const USER_KEY = "srikala_user";
 const message = document.getElementById("message");
 const ordersContainer = document.getElementById("orders");
 
-function showMessage(text) {
+function showMessage(text, isError = false) {
   message.textContent = text;
+  message.className = isError ? "error" : "";
 }
 
 function addText(parent, tag, text) {
@@ -111,21 +140,89 @@ function addText(parent, tag, text) {
   return element;
 }
 
-async function apiRequest(url, token) {
+async function apiRequest(url, token, options = {}) {
   const response = await fetch(url, {
+    ...options,
     headers: {
       apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${token}`
+      Authorization: `Bearer ${token}`,
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(options.headers || {})
     }
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(data.message || data.details || "Database request failed");
+    throw new Error(
+      data?.message || data?.details || data?.hint ||
+      "Database request failed"
+    );
   }
 
   return data;
+}
+
+// Cancel an eligible order
+async function cancelOrder(order, button, token, email) {
+  const allowedStatuses = ["pending", "confirmed"];
+
+  if (!allowedStatuses.includes(
+    String(order.status || "").toLowerCase()
+  )) {
+    alert("This order can no longer be cancelled.");
+    return;
+  }
+
+  const confirmed = confirm(
+    "Are you sure you want to cancel Order #" + order.id + "?"
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = "Cancelling...";
+
+  try {
+    const params = new URLSearchParams({
+      id: `eq.${order.id}`,
+      email: `eq.${email}`,
+      status: "in.(Pending,Confirmed)",
+      select: "id,status"
+    });
+
+    const result = await apiRequest(
+      `${SUPABASE_URL}/rest/v1/orders?${params}`,
+      token,
+      {
+        method: "PATCH",
+        headers: {
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify({
+          status: "Cancelled"
+        })
+      }
+    );
+
+    if (!result || result.length === 0) {
+      throw new Error(
+        "Order could not be cancelled. It may already have been processed. Refresh your orders."
+      );
+    }
+
+    alert("Your order has been cancelled successfully!");
+
+    // Refresh the order list
+    await loadOrders();
+
+  } catch (error) {
+    console.error("Cancellation error:", error);
+    alert("Unable to cancel order: " + error.message);
+
+    button.disabled = false;
+    button.textContent = "Cancel Order";
+  }
 }
 
 async function loadOrders() {
@@ -136,13 +233,20 @@ async function loadOrders() {
     return;
   }
 
+  ordersContainer.replaceChildren();
+  showMessage("Loading your orders...");
+
   try {
-    if (typeof SUPABASE_URL === "undefined" ||
-        typeof SUPABASE_KEY === "undefined") {
-      throw new Error("Supabase configuration could not be loaded. Check config.js.");
+    if (
+      typeof SUPABASE_URL === "undefined" ||
+      typeof SUPABASE_KEY === "undefined"
+    ) {
+      throw new Error(
+        "Supabase configuration could not be loaded. Check config.js."
+      );
     }
 
-    // Verify the logged-in customer
+    // Verify logged-in customer
     const user = await apiRequest(
       `${SUPABASE_URL}/auth/v1/user`,
       token
@@ -152,12 +256,14 @@ async function loadOrders() {
       throw new Error("Customer email not found.");
     }
 
+    const email = user.email;
+
     localStorage.setItem(USER_KEY, JSON.stringify(user));
 
-    // Get only this customer's orders
+    // Fetch only this customer's orders
     const params = new URLSearchParams({
       select: "id,customer_name,total,status,created_at,email",
-      email: `eq.${user.email}`,
+      email: `eq.${email}`,
       order: "created_at.desc"
     });
 
@@ -175,7 +281,6 @@ async function loadOrders() {
 
     showMessage("Your order history:");
 
-    // Get products belonging to each order
     for (const order of orders) {
       const card = document.createElement("div");
       card.className = "order-card";
@@ -185,15 +290,23 @@ async function loadOrders() {
       addText(
         card,
         "p",
-        "Date: " + new Date(order.created_at).toLocaleString("en-IN")
+        "Date: " +
+        new Date(order.created_at).toLocaleString("en-IN")
       );
+
+      const currentStatus = order.status || "Pending";
 
       const status = addText(
         card,
         "span",
-        "Status: " + (order.status || "Pending")
+        "Status: " + currentStatus
       );
+
       status.className = "status";
+
+      if (currentStatus.toLowerCase() === "cancelled") {
+        status.classList.add("cancelled");
+      }
 
       addText(
         card,
@@ -219,6 +332,7 @@ async function loadOrders() {
 
         addText(itemBox, "strong", item.product_name);
         addText(itemBox, "p", "Quantity: " + item.quantity);
+
         addText(
           itemBox,
           "p",
@@ -230,21 +344,43 @@ async function loadOrders() {
 
       addText(card, "h3", "Total: ₹" + order.total);
 
+      // Show cancellation button only for eligible orders
+      const canCancel = ["pending", "confirmed"].includes(
+        currentStatus.toLowerCase()
+      );
+
+      if (canCancel) {
+        const cancelButton = addText(
+          card,
+          "button",
+          "Cancel Order"
+        );
+
+        cancelButton.type = "button";
+        cancelButton.className = "cancel-btn";
+
+        cancelButton.addEventListener("click", () => {
+          cancelOrder(order, cancelButton, token, email);
+        });
+      }
+
       ordersContainer.appendChild(card);
     }
 
   } catch (error) {
     console.error("My Orders error:", error);
 
-    if (error.message.includes("401") ||
-        error.message.toLowerCase().includes("jwt")) {
+    if (
+      error.message.includes("401") ||
+      error.message.toLowerCase().includes("jwt")
+    ) {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
       window.location.href = "auth.html";
       return;
     }
 
-    showMessage("Unable to load orders: " + error.message);
+    showMessage("Unable to load orders: " + error.message, true);
   }
 }
 
