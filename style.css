@@ -211,3 +211,39 @@ a.product-img:hover img{transform:scale(1.04)}.product-img img{transition:transf
   70% { transform: scale(.9); }
   100% { transform: scale(1); }
 }
+#intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fffdf2;
+  animation: introFade 2s ease forwards;
+  pointer-events: none;
+}
+
+#intro-screen img {
+  width: min(75%, 420px);
+  height: auto;
+  animation: logoAppear 1s ease;
+}
+
+@keyframes logoAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes introFade {
+  0%, 75% { opacity: 1; }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
