@@ -351,5 +351,55 @@ function setupCartPopup() {
   });
 }
 
+function flyToCart(product, button) {
+  const cartIcon = document.querySelector(".cart-pill");
+  const image = button.closest(".product-card")
+    ?.querySelector(".product-img img");
+
+  if (!cartIcon || !image) return;
+
+  const start = image.getBoundingClientRect();
+  const end = cartIcon.getBoundingClientRect();
+
+  const flyer = image.cloneNode(true);
+
+  flyer.className = "flying-product";
+  flyer.style.left = start.left + "px";
+  flyer.style.top = start.top + "px";
+  flyer.style.width = start.width + "px";
+  flyer.style.height = start.height + "px";
+
+  document.body.appendChild(flyer);
+
+  const x = end.left + end.width / 2 - (start.left + start.width / 2);
+  const y = end.top + end.height / 2 - (start.top + start.height / 2);
+
+  const animation = flyer.animate([
+    { transform: "translate(0,0) scale(1)", opacity: 1 },
+    {
+      transform: `translate(${x * 0.5}px,${y * 0.5 - 100}px) scale(.6)`,
+      opacity: 1,
+      offset: 0.55
+    },
+    {
+      transform: `translate(${x}px,${y}px) scale(.1)`,
+      opacity: 0
+    }
+  ], {
+    duration: 850,
+    easing: "cubic-bezier(.35,0,.25,1)"
+  });
+
+  animation.onfinish = () => {
+    flyer.remove();
+    cartIcon.classList.add("cart-bounce");
+
+    setTimeout(() => {
+      cartIcon.classList.remove("cart-bounce");
+    }, 500);
+  };
+}
+
+
 document.addEventListener("DOMContentLoaded", setupCartPopup);
 
