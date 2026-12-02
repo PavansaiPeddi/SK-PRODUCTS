@@ -134,12 +134,24 @@ async function loadProducts() {
   if (!box) return;
   const products = await getProducts();
   box.innerHTML = products.map(productCard).join("");
-  box.addEventListener("click", e => {
-    const b = e.target.closest(".add-btn");
-    if (!b) return;
-    const p = products.find(x => String(x.id) === String(b.dataset.id));
-    if (p) addToCart(p);
-  });
+box.addEventListener("click", e => {
+  const b = e.target.closest(".add-btn");
+  if (!b) return;
+
+  const p = products.find(x => String(x.id) === String(b.dataset.id));
+
+  if (p) {
+    const before = cart().reduce((sum, item) => sum + item.quantity, 0);
+
+    addToCart(p);
+
+    const after = cart().reduce((sum, item) => sum + item.quantity, 0);
+
+    if (after > before) {
+      flyToCart(p, b);
+    }
+  }
+});
   const note = document.getElementById("offline-note");
   if (note) note.hidden = !window.srikalaOffline;
 }
