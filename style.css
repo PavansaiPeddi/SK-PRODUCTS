@@ -101,3 +101,93 @@ a.product-img:hover img{transform:scale(1.04)}.product-img img{transition:transf
     border-radius: 6px;
     font-weight: 600;
 }
+
+/* SRIKALA ANIMATED CART POPUP */
+
+.cart-overlay {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.cart-overlay.active {
+  opacity: 1;
+}
+
+.cart-modal {
+  transform: translateY(-35px) scale(0.94);
+  opacity: 0;
+  transition:
+    transform 0.35s cubic-bezier(.2,.8,.2,1),
+    opacity 0.3s ease;
+}
+
+.cart-overlay.active .cart-modal {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.cart-popup-item {
+  animation: cartItemIn 0.4s ease both;
+}
+
+.cart-popup-item:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.cart-popup-item:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.cart-popup-item:nth-child(4) {
+  animation-delay: 0.18s;
+}
+
+.cart-close {
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.cart-close:hover {
+  transform: rotate(90deg);
+  color: #b83232;
+}
+
+.cart-quantity button {
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.cart-quantity button:hover {
+  background: #234b35;
+  color: white;
+}
+
+.cart-checkout {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cart-checkout:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px #234b3530;
+}
+
+@keyframes cartItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-overlay,
+  .cart-modal,
+  .cart-popup-item,
+  .cart-close,
+  .cart-quantity button,
+  .cart-checkout {
+    animation: none !important;
+    transition: none !important;
+  }
+}
